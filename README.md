@@ -6,15 +6,32 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped 
 
 ## Step 1: Start Metro
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+This project uses **Yarn 4.19.0**, pinned in `package.json`, with the standard
+`node_modules` linker for React Native compatibility. Use Node.js 22.11.0 or newer.
+
+Install [Corepack](https://github.com/nodejs/corepack) if it is not available, then
+enable its package-manager shims and install dependencies:
+
+```sh
+corepack enable
+yarn install --immutable
+```
+
+Corepack selects the project's pinned Yarn version automatically. Commit
+`yarn.lock` when dependencies change; do not generate an npm `package-lock.json`.
+Use `yarn install` when intentionally updating dependencies, and
+`yarn install --immutable` for clean checkouts and CI.
+
+If Corepack reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` on a machine using a
+trusted corporate certificate, use Node.js 22.19.0+ or 24+ and run
+`NODE_USE_SYSTEM_CA=1 corepack yarn install --immutable` to include the system's
+trusted certificates. Do not disable TLS certificate verification.
+
+Next, run **Metro**, the JavaScript build tool for React Native.
 
 To start the Metro dev server, run the following command from the root of your React Native project:
 
 ```sh
-# Using npm
-npm start
-
-# OR using Yarn
 yarn start
 ```
 
@@ -25,10 +42,6 @@ With Metro running, open a new terminal window/pane from the root of your React 
 ### Android
 
 ```sh
-# Using npm
-npm run android
-
-# OR using Yarn
 yarn android
 ```
 
@@ -37,23 +50,19 @@ yarn android
 New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
 
 ```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
 yarn ios
 ```
 
 When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
 
 ```sh
-npx react-native spm update
+yarn react-native spm update
 ```
 
 If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
 
 ```sh
-npx react-native spm add --deintegrate
+yarn react-native spm add --deintegrate
 ```
 
 #### Using CocoaPods instead
@@ -67,7 +76,7 @@ npx @react-native-community/cli@latest init MyApp --skip-spm
 To switch an existing app from Swift Package Manager to CocoaPods, run:
 
 ```sh
-npx react-native spm deinit
+yarn react-native spm deinit
 bundle install
 cd ios && bundle exec pod install
 ```
