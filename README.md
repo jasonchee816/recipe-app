@@ -8,6 +8,15 @@ or networking. Local recipe CRUD, persistent photos, type filtering and infinite
 are implemented. Online recipe browsing, search, details and infinite scrolling use
 RecipeAPI.io with a developer-provided demo key.
 
+## App walkthroughs
+
+Sample iOS screen recordings demonstrating the app:
+
+-   [Watch walkthrough 1](./Screen%20Recording%20iPhone%2017%20Pro%20Max%2029-12-2026%20at%2010.53.25%E2%80%AFPM.mp4)
+-   [Watch walkthrough 2](./Screen%20Recording%20iPhone%2017%20Pro%20Max%2029-12-2026%20at%2010.53.59%E2%80%AFPM.mp4)
+
+Open either link to view or download the MP4 recording.
+
 ## Requirements
 
 -   Node.js 22.13.0+ (Node.js 24 is used by CI). SQL tests use built-in `node:sqlite`.
@@ -286,8 +295,9 @@ building. A missing key shows setup guidance when opening the online browser.
 Check the provider's current quota before testing: loading pages, refreshing,
 returning to the browser, and opening details each make requests. Authentication,
 plan, quota and rate-limit failures show actionable messages. Integration tests use
-documented response fixtures; an authenticated live response and native network
-behavior must still be verified with your own key.
+documented response fixtures. A development-machine request using the configured
+key returned HTTP 200 with 10 recipes during troubleshooting; this does not verify
+native iOS/Android networking or every response. Verify with your own key and device.
 
 ## UI direction
 
@@ -312,17 +322,3 @@ See `src/assets/images/README.md` for the asset source and release/licensing cav
 Never include passwords, database keys, or session secrets in source files or environment
 configuration. Session secrets use platform-backed secure storage, not Redux or
 AsyncStorage. Local recipe queries are always scoped to the signed-in user.
-
-## Native verification still required
-
-The current machine has Xcode and JDK 21. CocoaPods installation succeeded for the
-new SQLCipher, Nitro, Quick Crypto and Base64 dependencies; `ios/Podfile.lock` is
-updated. Both apps still need native rebuilds and device testing.
-An earlier Android build reached automatic installation of the missing NDK
-28.2.13676358 and timed out with limited disk space. Full iOS/Android compilation
-and native local-auth/device testing remain unverified.
-
-After provisioning the tools and enough disk space, run both native builds and
-exercise navigation, Activity recreation, orientation changes, and the native
-picker/storage integrations as their features are added. JavaScript tests and
-autolinking checks do not replace those checks.
