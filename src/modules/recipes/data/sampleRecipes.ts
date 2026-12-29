@@ -1,0 +1,72 @@
+export const sampleRecipes: (recipes.Draft & { photo: string })[] = [
+    {
+        title: 'Banana oat pancakes',
+        photo: 'bundled:banana-pancakes',
+        description: 'A cozy breakfast made with simple pantry staples.',
+        typeId: 'breakfast',
+        ingredients: ['1 ripe banana', '2 eggs', '½ cup rolled oats', '1 tsp oil'],
+        steps: [
+            'Mash the banana and mix with the eggs and oats.',
+            'Heat the oil in a nonstick pan over medium heat.',
+            'Cook small pancakes for 2–3 minutes on each side until set.',
+        ],
+    },
+    {
+        title: 'Lemon chickpea salad',
+        photo: 'bundled:chickpea-salad',
+        description: 'Fresh, bright and ready in minutes.',
+        typeId: 'lunch',
+        ingredients: [
+            '1 can chickpeas, drained',
+            '1 cucumber, diced',
+            '1 tomato, diced',
+            '1 tbsp olive oil',
+            '1 tbsp lemon juice',
+        ],
+        steps: [
+            'Combine the chickpeas, cucumber and tomato.',
+            'Toss with olive oil and lemon juice.',
+            'Season to taste and serve.',
+        ],
+    },
+    {
+        title: 'Tomato basil pasta',
+        photo: 'bundled:tomato-pasta',
+        description: 'An easy weeknight favorite.',
+        typeId: 'dinner',
+        ingredients: [
+            '200 g pasta',
+            '1 tbsp olive oil',
+            '2 garlic cloves, minced',
+            '1 can chopped tomatoes',
+            'A handful of basil',
+        ],
+        steps: [
+            'Cook the pasta according to the packet instructions.',
+            'Warm the oil and cook the garlic for 30 seconds.',
+            'Add the tomatoes and simmer for 10 minutes.',
+            'Toss with the pasta and basil.',
+        ],
+    },
+    {
+        title: 'Baked cinnamon apples',
+        photo: 'bundled:baked-apples',
+        description: 'A warm, gently spiced dessert.',
+        typeId: 'dessert',
+        ingredients: ['2 apples', '1 tsp cinnamon', '1 tbsp maple syrup'],
+        steps: [
+            'Heat the oven to 180°C.',
+            'Core and slice the apples.',
+            'Toss with cinnamon and maple syrup.',
+            'Bake for 20–25 minutes until tender.',
+        ],
+    },
+    {
+        title: 'Peanut butter toast',
+        photo: 'bundled:peanut-butter-toast',
+        description: 'A quick afternoon snack.',
+        typeId: 'snack',
+        ingredients: ['1 slice bread', '1 tbsp peanut butter', '½ banana, sliced'],
+        steps: ['Toast the bread.', 'Spread with peanut butter and top with banana.'],
+    },
+];

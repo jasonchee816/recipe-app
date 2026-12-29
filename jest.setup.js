@@ -4,6 +4,20 @@ jest.mock('react-native-safe-area-context', () => mockSafeAreaContext);
 
 jest.mock('@op-engineering/op-sqlite', () => ({ open: jest.fn() }));
 
+jest.mock('react-native-file-access', () => ({
+    Dirs: { DocumentDir: '/app/documents' },
+    FileSystem: {
+        mkdir: jest.fn().mockResolvedValue(undefined),
+        cp: jest.fn().mockResolvedValue(undefined),
+        exists: jest.fn().mockResolvedValue(true),
+        unlink: jest.fn().mockResolvedValue(undefined),
+    },
+}));
+
+jest.mock('react-native-image-picker', () => ({
+    launchImageLibrary: jest.fn().mockResolvedValue({ didCancel: true }),
+}));
+
 // Test the established crypto API with Node's implementation, not native Nitro bindings.
 jest.mock('react-native-quick-crypto', () => ({
     __esModule: true,

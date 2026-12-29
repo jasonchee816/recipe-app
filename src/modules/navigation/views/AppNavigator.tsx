@@ -6,7 +6,9 @@ import { SignUpScreen } from '../../auth/views/SignUpScreen';
 import { useAppTheme } from '../../../theme/useAppTheme';
 import { useAuth } from '../../auth/src/useAuth';
 import { SessionScreen } from '../../auth/views/SessionScreen';
-import { WelcomeScreen } from '../../app/views/WelcomeScreen';
+import { RecipeListScreen } from '../../recipes/views/RecipeListScreen';
+import { RecipeDetailScreen } from '../../recipes/views/RecipeDetailScreen';
+import { RecipeFormScreen } from '../../recipes/views/RecipeFormScreen';
 
 const Stack = createNativeStackNavigator<navigation.RootStackParamList>();
 
@@ -22,7 +24,34 @@ export function AppNavigator() {
         <NavigationContainer theme={theme}>
             <Stack.Navigator screenOptions={{ headerShown: false }}>
                 {auth.status === 'signedIn' ? (
-                    <Stack.Screen name='Welcome' component={WelcomeScreen} />
+                    <Stack.Group
+                        navigationKey={`signedIn-${auth.user?.id}`}
+                        screenOptions={{
+                            headerShown: true,
+                            headerBackButtonDisplayMode: 'minimal',
+                            headerTintColor: theme.colors.primary,
+                            headerStyle: { backgroundColor: theme.colors.background },
+                            headerShadowVisible: false,
+                        }}
+                    >
+                        <Stack.Screen
+                            name='Recipes'
+                            component={RecipeListScreen}
+                            options={{ title: 'Recipes' }}
+                        />
+                        <Stack.Screen
+                            name='RecipeDetail'
+                            component={RecipeDetailScreen}
+                            options={{ title: 'Recipe' }}
+                        />
+                        <Stack.Screen
+                            name='RecipeForm'
+                            component={RecipeFormScreen}
+                            options={({ route }) => ({
+                                title: route.params.id ? 'Edit recipe' : 'Add recipe',
+                            })}
+                        />
+                    </Stack.Group>
                 ) : (
                     <Stack.Group navigationKey='signedOut'>
                         <Stack.Screen name='Login' component={LoginScreen} />

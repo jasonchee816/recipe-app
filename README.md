@@ -3,8 +3,9 @@
 A React Native CLI + TypeScript recipe app with offline, device-local email/password
 authentication. Accounts are stored in encrypted SQLite (SQLCipher); sessions and the
 database encryption key use platform-backed Keychain storage. Sign-up/sign-in open a
-signed-in welcome screen. Sessions persist across restarts until logout, without expiry
-or networking. Local recipe CRUD and paginated local/online recipe lists are next.
+user-owned recipe collection. Sessions persist across restarts until logout, without expiry
+or networking. Local recipe CRUD, persistent photos, type filtering and infinite scrolling
+are implemented. Online recipe discovery remains pending provider selection.
 
 ## Requirements
 
@@ -135,7 +136,7 @@ src/
     Screen/                    # Scrollable, keyboard-aware safe-area layout
   modules/
     app/views/                 # App entry and providers
-    navigation/src/            # Typed route definitions
+    navigation/typings/        # Type-only route namespace
     navigation/views/          # Native-stack navigator
     auth/src/                  # Auth service, session lifecycle, Redux metadata, form hooks
     auth/views/                # Auth screens and shared layout
@@ -158,13 +159,13 @@ See `AGENTS.md` for project conventions.
 -   Shared client state: Redux Toolkit + React Redux for authentication metadata.
 -   Persistence: OP-SQLite with SQLCipher enabled for local accounts; Keychain 11
     for local sessions and the database key. AsyncStorage remains installed but is
-    not used for authentication. Recipe persistence is not implemented yet.
+    not used for authentication or recipes. Recipes use owner-scoped SQLite queries.
 -   Passwords: Quick Crypto's native asynchronous PBKDF2-SHA256, with Nitro Modules
     0.37 (RN 0.88+ requires Nitro 0.36+) and Quick Base64.
 -   Forms: React state/hooks and plain TypeScript validation functions; no form or schema library.
 -   Native UI: recipe-type picker and image-library picker.
 -   Photo files: `react-native-file-access` 4.x for persistent app-private file copies
-    and cleanup. The library is installed; recipe photo persistence is not implemented yet.
+    and cleanup. SQLite stores relative photo references, not temporary picker URIs.
 -   Configuration: `react-native-config`.
 -   Testing: React Native Testing Library 13 with the matching React 19.3 renderer.
 
@@ -214,14 +215,49 @@ performance. On both devices: create an account offline, reject wrong passwords 
 duplicate emails, sign out/in, force-close/reopen, background/foreground, then sign out
 and reopen. Verify keyboard CTAs, landscape/small screens, and the native logo too.
 
-### Next: recipes and networking
+### Recipes and networking
 
-Keep bundled `recipetypes.json` and matching sample recipes. Implement user-owned recipe
-CRUD in SQLite and photos in app-owned files. Both local and online recipe lists must
-support pagination and infinite scrolling: stable ordering, load-more deduplication,
-filter resets, stale-response cancellation, loading/error/retry and end-of-list states.
-The online source must not require embedding a secret key in the mobile app; provider
-selection remains pending. RecipeAPI.io's secret key is not suitable for direct embedding.
+The signed-in collection supports add/detail/edit/delete, optional photos, ingredients,
+ordered steps and type filtering from bundled `recipetypes.json`. Matching sample recipes
+seed once per account; deleting them does not re-create them. All recipe content is editable.
+Local pagination uses a stable creation-time/ID cursor, load-more deduplication, filter
+resets, stale-result protection and explicit loading/error/retry/empty/end states.
+Pull to refresh or scroll to load more; a manual load-more button is also available.
+
+Photos are copied into persistent app-private documents storage. Replacing a photo commits
+its new reference before removing the old file; failed database writes remove the new copy.
+Photo files are not encrypted by SQLCipher. Failed cleanup can leave orphan files; automatic
+reconciliation is not yet implemented. Logout preserves recipes and photos.
+
+Online discovery, reusable native-fetch operations and online pagination are still pending.
+[RecipeAPI.io](https://recipeapi.io/docs) is the selected provider for the demo.
+
+#### Demo-only API key risk
+
+Direct mobile access to RecipeAPI.io using a developer-provided API key is an
+**accepted risk for this demo application only**. React Native environment variables
+are build configuration, not secret storage: a key supplied through `.env` and used
+by the app can be extracted from the distributed application. Ignoring `.env` in Git
+does not protect the key once the app is built. Extracted keys could be used by others,
+consume the account's quota, or incur charges.
+
+For a proper project or production release, **route recipe requests through our own
+backend**. Keep the RecipeAPI.io key in server-side environment variables or a secret
+manager, never in the mobile bundle. The backend should authenticate clients, validate
+requests, and enforce rate limits; an unrestricted forwarding endpoint is not sufficient.
+
+#### Generate your own RecipeAPI.io key
+
+1. [Create a RecipeAPI.io account](https://recipeapi.io/register).
+2. Open the [dashboard](https://recipeapi.io/dashboard) and generate your own API key.
+3. Check the current plan, trial, quota, and billing terms before making requests.
+4. Keep the key out of version control, screenshots, logs, and shared ZIP files.
+   For demo use, prefer a separate disposable key/account and revoke the key after
+   evaluation. Revocation does not undo prior usage or charges.
+
+Online integration and environment-variable wiring are not implemented yet; the
+steps above document key provisioning and the demo's security trade-off, not a
+completed networking feature.
 
 ## UI direction
 
@@ -245,7 +281,7 @@ See `src/assets/images/README.md` for the asset source and release/licensing cav
 
 Never include passwords, database keys, or session secrets in source files or environment
 configuration. Session secrets use platform-backed secure storage, not Redux or
-AsyncStorage. Future local recipe queries must always be scoped to the signed-in user.
+AsyncStorage. Local recipe queries are always scoped to the signed-in user.
 
 ## Native verification still required
 

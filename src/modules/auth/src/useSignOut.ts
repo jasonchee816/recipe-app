@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { authErrorMessage } from './authUtils';
 import { useAuth } from './useAuth';
 
 export function useSignOut() {
-    const auth = useAuth();
+    const { signOut: signOutSession } = useAuth();
     const [pending, setPending] = useState(false);
     const [error, setError] = useState<string>();
     const busy = useRef(false);
@@ -16,7 +16,7 @@ export function useSignOut() {
         };
     }, []);
 
-    async function signOut() {
+    const signOut = useCallback(async () => {
         if (busy.current) {
             return;
         }
@@ -24,7 +24,7 @@ export function useSignOut() {
         setPending(true);
         setError(undefined);
         try {
-            await auth.signOut();
+            await signOutSession();
         } catch (failure) {
             if (mounted.current) {
                 setError(authErrorMessage(failure));
@@ -35,7 +35,7 @@ export function useSignOut() {
                 setPending(false);
             }
         }
-    }
+    }, [signOutSession]);
 
     return { signOut, pending, error };
 }

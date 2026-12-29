@@ -3,6 +3,7 @@ import * as Keychain from 'react-native-keychain';
 
 import { AuthError, generateAuthId } from '../../auth/src/authUtils';
 import { accountSchema } from './accountSchema';
+import { recipeSchema } from './recipeSchema';
 
 const keyOptions = { service: 'com.recipeapp.database.key' };
 
@@ -37,6 +38,9 @@ async function openDatabase(): Promise<DB> {
         await connection.execute('PRAGMA foreign_keys = ON');
         await connection.execute('PRAGMA busy_timeout = 5000');
         await connection.execute(accountSchema);
+        for (const statement of recipeSchema) {
+            await connection.execute(statement);
+        }
         return connection;
     } catch {
         connection?.close();

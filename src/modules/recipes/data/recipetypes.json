@@ -1,0 +1,8 @@
+[
+    { "id": "breakfast", "label": "Breakfast" },
+    { "id": "lunch", "label": "Lunch" },
+    { "id": "dinner", "label": "Dinner" },
+    { "id": "dessert", "label": "Dessert" },
+    { "id": "snack", "label": "Snack" },
+    { "id": "drinks", "label": "Drinks" }
+]
