@@ -2,12 +2,10 @@
  * @format
  */
 
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import App from '../App';
+import { screen } from '@testing-library/react-native';
+import { renderApp } from '../src/modules/auth/tests/renderApp';
 
 test('renders correctly', async () => {
-  await ReactTestRenderer.act(() => {
-    ReactTestRenderer.create(<App />);
-  });
+    await renderApp();
+    expect(screen.getByRole('header', { name: 'Welcome back' })).toBeOnTheScreen();
 });

@@ -112,6 +112,8 @@ android {
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
+    // Static WebP decoding, including transparency. Match React Native's Fresco version.
+    implementation("com.facebook.fresco:webpsupport:3.9.0")
 
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")

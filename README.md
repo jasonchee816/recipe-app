@@ -1,122 +1,262 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# RecipeApp
 
-# Getting Started
+A React Native CLI + TypeScript recipe app with offline, device-local email/password
+authentication. Accounts are stored in encrypted SQLite (SQLCipher); sessions and the
+database encryption key use platform-backed Keychain storage. Sign-up/sign-in open a
+signed-in welcome screen. Sessions persist across restarts until logout, without expiry
+or networking. Local recipe CRUD and paginated local/online recipe lists are next.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Requirements
 
-## Step 1: Start Metro
+-   Node.js 22.13.0+ (Node.js 24 is used by CI). SQL tests use built-in `node:sqlite`.
+-   Corepack and the project's pinned Yarn 4.19.0.
+-   Android: JDK 17+ compatible with the installed Gradle version, Android SDK 37,
+    build tools 37.0.0, and NDK 28.2.13676358 (see `android/build.gradle`).
+-   iOS: macOS, Xcode compatible with React Native 0.89, Ruby, Bundler, and the gems
+    specified in `Gemfile`.
 
-This project uses **Yarn 4.19.0**, pinned in `package.json`, with the standard
-`node_modules` linker for React Native compatibility. Use Node.js 22.11.0 or newer.
+Follow the [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment)
+for the platform you want to build.
 
-Install [Corepack](https://github.com/nodejs/corepack) if it is not available, then
-enable its package-manager shims and install dependencies:
+## Install
+
+On macOS, install the Ruby dependencies first with `bundle install` from the
+project root. Yarn's `postinstall` hook automatically runs `bundle exec pod install`
+inside `ios/` on macOS without changing your terminal's working directory.
+Linux and Windows skip this step.
 
 ```sh
 corepack enable
 yarn install --immutable
 ```
 
-Corepack selects the project's pinned Yarn version automatically. Commit
-`yarn.lock` when dependencies change; do not generate an npm `package-lock.json`.
+Install [Corepack](https://github.com/nodejs/corepack) first if it is not available.
+Corepack reads `packageManager` in `package.json` and selects Yarn 4.19.0.
+`.yarnrc.yml` selects the conventional `node_modules` linker for native tooling.
+
 Use `yarn install` when intentionally updating dependencies, and
-`yarn install --immutable` for clean checkouts and CI.
+`yarn install --immutable` for clean checkouts and CI. Keep `yarn.lock`; do not
+generate `package-lock.json` or install Yarn as a project dependency.
 
-If Corepack reports `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` on a machine using a
-trusted corporate certificate, use Node.js 22.19.0+ or 24+ and run
-`NODE_USE_SYSTEM_CA=1 corepack yarn install --immutable` to include the system's
-trusted certificates. Do not disable TLS certificate verification.
+For a JavaScript/Android-only install on macOS, explicitly skip CocoaPods with:
 
-Next, run **Metro**, the JavaScript build tool for React Native.
+```sh
+SKIP_POD_INSTALL=1 yarn install --immutable
+```
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+To run the hook manually (including after a skipped install), use `yarn postinstall`.
+A CocoaPods failure causes the install hook to fail rather than silently hiding it.
+
+If a trusted corporate certificate causes `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`,
+use Node.js 22.19.0+ or 24+ and run:
+
+```sh
+NODE_USE_SYSTEM_CA=1 yarn install --immutable
+```
+
+This includes system-trusted certificates. Do not disable TLS verification.
+
+## Run
+
+Start Metro in one terminal:
 
 ```sh
 yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
 ### Android
+
+Start an emulator or connect a device, then:
 
 ```sh
 yarn android
 ```
 
+Native modules are autolinked. The Android app retains the optional `react-native-config`
+dotenv integration and installs the `react-native-screens` fragment factory for
+Activity recreation. Photo selection will use the system library picker;
+camera capture and broad storage permissions are not part of the initial scope.
+
 ### iOS
 
-New apps use Swift Package Manager (SPM) for iOS dependencies. `init` sets this up for you, so you do not need CocoaPods or `pod install`.
+**This checkout uses CocoaPods**, not Swift Package Manager. After installing Ruby
+dependencies from the project root, Yarn installs pods automatically on macOS:
+
+```sh
+bundle install
+yarn install --immutable
+```
+
+From the project root, run:
 
 ```sh
 yarn ios
 ```
 
-When you add or remove a native library, the next iOS build picks up the change. To refresh the Swift Package Manager setup by hand, run:
+Open `ios/RecipeApp.xcworkspace` for Xcode builds after installing pods. Run
+`yarn postinstall` from the project root if you need to install pods manually.
+Do not initialize SPM alongside this CocoaPods setup.
+
+The app declares photo-library usage and supports portrait and landscape.
+The New Architecture remains enabled on both platforms.
+
+## Quality checks
 
 ```sh
-yarn react-native spm update
+yarn format          # Apply Prettier formatting
+yarn format:check    # Verify formatting without changes
+yarn lint            # ESLint, with warnings treated as failures
+yarn lint:fix        # Apply ESLint fixes
+yarn typecheck       # Strict TypeScript checking
+yarn test --watch=false --runInBand
+yarn check           # Run all of the checks above (without auto-fixing)
 ```
 
-If `init` printed a warning that the Swift Package Manager setup failed, run this command in the project folder, then try again:
+Prettier follows the reference app's four-space indentation, 100-character width,
+and single quotes. ESLint checks Hooks, unused code, type imports, explicit `any`,
+duplicate imports, and accidental console logging. Native build outputs,
+dependencies, and vendored files are excluded from source checks.
 
-```sh
-yarn react-native spm add --deintegrate
+GitHub Actions runs an immutable install followed by `yarn check`. It is a
+JavaScript quality gate, not a substitute for native compilation or device tests.
+No Git hooks are installed.
+
+## Structure
+
+```text
+App.tsx                        # Thin entry point
+src/
+  components/
+    AppLogo/                   # Shared sprout logo
+    AppText/                   # Themed type variants and semantic headings
+    Button/                    # Primary/secondary, disabled and loading states
+    KeyboardAwareButton/       # Bottom CTA with keyboard-aware safe-area padding
+    TextField/                 # Labels, focus/errors and password visibility
+    Screen/                    # Scrollable, keyboard-aware safe-area layout
+  modules/
+    app/views/                 # App entry and providers
+    navigation/src/            # Typed route definitions
+    navigation/views/          # Native-stack navigator
+    auth/src/                  # Auth service, session lifecycle, Redux metadata, form hooks
+    auth/views/                # Auth screens and shared layout
+    auth/tests/
+    recipes/
+    networking/
+    persistence/
+  theme/                       # Shared tokens and system light/dark theme hook
+    tests/
 ```
 
-#### Using CocoaPods instead
+Mirror the reference mobile app's flat feature modules: business logic in `src/`,
+screens in `views/`, and tests in `tests/`. Create these directories when they
+contain real implementation rather than adding empty service/reducer stubs.
+See `AGENTS.md` for project conventions.
 
-To create a new app with CocoaPods, add `--skip-spm` to the `init` command:
+### Installed building blocks
 
-```sh
-npx @react-native-community/cli@latest init MyApp --skip-spm
-```
+-   Navigation: React Navigation native + native stack, screens, safe-area context.
+-   Shared client state: Redux Toolkit + React Redux for authentication metadata.
+-   Persistence: OP-SQLite with SQLCipher enabled for local accounts; Keychain 11
+    for local sessions and the database key. AsyncStorage remains installed but is
+    not used for authentication. Recipe persistence is not implemented yet.
+-   Passwords: Quick Crypto's native asynchronous PBKDF2-SHA256, with Nitro Modules
+    0.37 (RN 0.88+ requires Nitro 0.36+) and Quick Base64.
+-   Forms: React state/hooks and plain TypeScript validation functions; no form or schema library.
+-   Native UI: recipe-type picker and image-library picker.
+-   Photo files: `react-native-file-access` 4.x for persistent app-private file copies
+    and cleanup. The library is installed; recipe photo persistence is not implemented yet.
+-   Configuration: `react-native-config`.
+-   Testing: React Native Testing Library 13 with the matching React 19.3 renderer.
 
-To switch an existing app from Swift Package Manager to CocoaPods, run:
+Dependency choices target React Native 0.89's New Architecture. In particular,
+screens 4.31 supports RN 0.86+, and Keychain 11 requires RN 0.82+/React 19.1.1+.
+Native dependencies are detected by the React Native CLI for iOS and Android;
+this does not by itself prove successful native compilation.
 
-```sh
-yarn react-native spm deinit
-bundle install
-cd ios && bundle exec pod install
-```
+Authentication is entirely local; the later online-recipe layer will use native
+`fetch`. There is no backend server, Axios, Redux Saga, or
+second query-state library.
 
-With CocoaPods, run `bundle exec pod install` again each time you update your native dependencies. For more information, see the [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+## Configuration and security
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+No API keys, `.env` values, backend, or online account are needed for authentication.
+Your existing ignored `.env` is left untouched and is not used for authentication.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+-   Accounts live in `recipeapp.sqlite`, encrypted with SQLCipher. `package.json` must
+    retain `"op-sqlite": { "sqlcipher": true }`; initialization fails closed if a native
+    build lacks SQLCipher. Rebuild both native apps after installing these dependencies.
+-   Passwords are stored only as PBKDF2-SHA256 hashes: 600,000 iterations, a random
+    16-byte salt per account, and a 32-byte derived key. Native async derivation avoids
+    blocking the JS thread; verification uses the library's timing-safe comparison.
+-   A random database key and local session record use separate Keychain services with
+    device-only, unlocked accessibility. No secrets enter Redux, AsyncStorage, source,
+    logs, or environment configuration. Redux contains only auth status and user ID/email.
+-   Emails are trimmed and case-normalized; passwords are not trimmed. SQLite's unique
+    constraint prevents duplicate emails, including concurrent sign-up attempts. All
+    user-provided SQL values are bound parameters.
+-   Sessions have no timeout or token refresh. Restoration verifies the local account
+    still exists. Foreground restoration re-reads secure storage. Transient storage failures
+    preserve credentials and show retry/sign-out; logout never claims success if secure
+    removal fails. Cancellation prevents stale results from navigating or persisting login.
+-   Logout removes only the session, not the account or database encryption key. Local
+    accounts can sign in again.
 
-## Step 3: Modify your app
+**Limitations:** authentication is for this app installation only, not server-side
+authorization. There is no email verification, recovery, or cross-device sync. App data
+deletion, uninstall, or loss of the device-only database key can make data unrecoverable.
+Keychain data may survive iOS uninstall; it is not a cross-device backup strategy.
+Local encryption does not defend against a compromised device or a modified application.
 
-Now that you have successfully run the app, let's make changes!
+Tests exercise real SQLite SQL through Node's built-in SQLite and the established crypto
+API through Node's crypto implementation. Native SQLCipher, Nitro crypto, and Keychain
+are mocked: these tests do not prove native compilation, encryption-at-rest, or on-device
+performance. On both devices: create an account offline, reject wrong passwords and
+duplicate emails, sign out/in, force-close/reopen, background/foreground, then sign out
+and reopen. Verify keyboard CTAs, landscape/small screens, and the native logo too.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### Next: recipes and networking
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+Keep bundled `recipetypes.json` and matching sample recipes. Implement user-owned recipe
+CRUD in SQLite and photos in app-owned files. Both local and online recipe lists must
+support pagination and infinite scrolling: stable ordering, load-more deduplication,
+filter resets, stale-response cancellation, loading/error/retry and end-of-list states.
+The online source must not require embedding a secret key in the mobile app; provider
+selection remains pending. RecipeAPI.io's secret key is not suitable for direct embedding.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## UI direction
 
-## Congratulations! :tada:
+`src/theme/colorTokens.ts` defines light/dark semantic colour families: `primary`,
+`secondary`, `accent`, `warning`, `negative`, `neutral`, and `success` (no duplicate
+`positive` family). Families provide foreground, contrast, and surface roles;
+`tokens.ts` maps them to UI roles such as `background`, `text`, and `border`, including
+React Navigation's required colours. Components use these roles, not colour names
+or hex values. The palette retains warm neutral backgrounds, olive primary actions,
+lilac secondary surfaces, and pale yellow accents, with rounded corners and spacing. The
+theme follows the system light/dark preference. Text keeps system scaling, inputs
+have visible labels, and screens scroll for small displays, landscape, and the
+keyboard. Login uses a top-aligned 480-point column on larger screens. Its CTA
+sits outside the scrolling content in `Screen`'s footer slot, pinned to the
+bottom and lifted above the keyboard by iOS keyboard avoidance or Android's
+`adjustResize`. `KeyboardAwareButton` owns the bottom safe-area inset and drops
+that extra inset while the keyboard is visible. Keyboard listeners are cleaned
+up on unmount; disabled and loading states come from the shared `Button`.
+Its compact header uses the supplied sprout logo rather than a promotional hero.
+See `src/assets/images/README.md` for the asset source and release/licensing caveat.
 
-You've successfully run and modified your React Native App. :partying_face:
+Never include passwords, database keys, or session secrets in source files or environment
+configuration. Session secrets use platform-backed secure storage, not Redux or
+AsyncStorage. Future local recipe queries must always be scoped to the signed-in user.
 
-### Now what?
+## Native verification still required
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+The current machine has Xcode and JDK 21. CocoaPods installation succeeded for the
+new SQLCipher, Nitro, Quick Crypto and Base64 dependencies; `ios/Podfile.lock` is
+updated. Both apps still need native rebuilds and device testing.
+An earlier Android build reached automatic installation of the missing NDK
+28.2.13676358 and timed out with limited disk space. Full iOS/Android compilation
+and native local-auth/device testing remain unverified.
 
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+After provisioning the tools and enough disk space, run both native builds and
+exercise navigation, Activity recreation, orientation changes, and the native
+picker/storage integrations as their features are added. JavaScript tests and
+autolinking checks do not replace those checks.
