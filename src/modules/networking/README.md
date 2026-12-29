@@ -1,12 +1,17 @@
 # Networking module
 
-Authentication is device-local and does not use networking or environment variables.
+`HttpClient` is the shared GET-only native-fetch JSON transport. It handles encoded
+queries, bearer headers, a 15-second timeout, caller cancellation, HTTP failures and
+sanitized errors without logging keys or upstream bodies. RecipeAPI.io's fixed HTTPS
+origin is configured in `onlineRecipes/src/dependencies.ts`; response-provided URLs
+are never followed for pagination. React Native's native fetch redirect behavior is
+platform-controlled; this client does not claim to block HTTP redirects.
 
-The recipe networking bonus will use native `fetch` with a public data source that
-does not require embedding a secret key. Provider selection is pending. RecipeAPI.io
-requires a secret key and therefore is not suitable for direct mobile calls here.
+Authentication remains device-local and does not use networking. Online browsing lives
+in the separate flat `onlineRecipes` feature: a service validates/maps provider data,
+hooks manage requests/pages, and screens render state without accessing fetch directly.
 
-Online recipe lists must support pagination/infinite scrolling, filter resets,
-request cancellation, duplicate-load prevention, sanitized errors and retry states.
-Keep fetching in services/hooks, never screen components. Do not add Express or
-store API secrets in the mobile bundle.
+For this demo only, `RECIPE_API_KEY` comes from build-time `react-native-config`.
+It is extractable from a distributed app. See the root README for provisioning,
+rebuild instructions and accepted risk. A real project must keep the provider key
+on its own authenticated, rate-limited backend instead.

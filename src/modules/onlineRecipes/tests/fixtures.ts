@@ -1,0 +1,25 @@
+export const apiRecipe = {
+    id: 449,
+    name: 'Beef Tostadas',
+    description: 'Crispy tortillas with beef and fresh toppings.',
+    difficulty: 'easy',
+    meal_type: 'main',
+    cuisine: 'american',
+    dietary_tags: ['nut_free'],
+    servings: 6,
+    prep_time: 15,
+    cook_time: 15,
+    calories_per_serving: 450,
+    protein: 25,
+    instructions: ['Heat the oil.', 'Cook the beef.'],
+    ingredients: [
+        {
+            id: 58,
+            name: 'Chili powder',
+            category: 'spice',
+            quantity: 1,
+            unit: 'tsp',
+            optional: false,
+        },
+    ],
+};

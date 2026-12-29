@@ -10,6 +10,10 @@ import { renderApp } from '../../auth/tests/renderApp';
 import { getEncryptedDatabase } from '../../persistence/src/EncryptedDatabase';
 import { createTestDatabase } from '../../persistence/tests/sqliteTestDatabase';
 import { spacing } from '../../../theme/tokens';
+import { onlineRecipeService } from '../../onlineRecipes/src/dependencies';
+import { parseRecipe } from '../../onlineRecipes/src/onlineRecipeUtils';
+import { apiRecipe } from '../../onlineRecipes/tests/fixtures';
+import { NetworkError } from '../../networking/src/HttpClient';
 
 jest.mock('../../persistence/src/EncryptedDatabase', () => ({ getEncryptedDatabase: jest.fn() }));
 
@@ -44,6 +48,56 @@ function chooseType(label: string, value: string) {
     fireEvent(screen.getByLabelText(`${label} picker`), 'valueChange', value);
     fireEvent.press(screen.getByRole('button', { name: 'Apply' }));
 }
+
+test('browses online pages, opens details and searches without changing the local collection', async () => {
+    const recipe = parseRecipe(apiRecipe);
+    const list = jest
+        .spyOn(onlineRecipeService, 'list')
+        .mockResolvedValue({ items: [recipe], nextPage: 2, total: 2 });
+    const find = jest.spyOn(onlineRecipeService, 'find').mockResolvedValue(recipe);
+    await signUp();
+    fireEvent.press(screen.getByRole('button', { name: 'Browse online recipes' }));
+    await screen.findByRole('button', { name: 'Open online recipe Beef Tostadas' });
+    list.mockResolvedValue({
+        items: [{ ...recipe, id: 450, name: 'Garden risotto' }],
+        nextPage: null,
+        total: 2,
+    });
+    fireEvent.press(screen.getByRole('button', { name: 'Load more online recipes' }));
+    await screen.findByRole('button', { name: 'Open online recipe Garden risotto' });
+    expect(list).toHaveBeenLastCalledWith(2, '', expect.anything());
+    fireEvent.changeText(screen.getByLabelText('Search online recipes'), 'beef');
+    list.mockResolvedValue({ items: [recipe], nextPage: null, total: 1 });
+    fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+    await waitFor(() =>
+        expect(
+            screen.queryByRole('button', { name: 'Open online recipe Garden risotto' }),
+        ).toBeNull(),
+    );
+    expect(list).toHaveBeenLastCalledWith(1, 'beef', expect.anything());
+    fireEvent.press(screen.getByRole('button', { name: 'Open online recipe Beef Tostadas' }));
+    await screen.findByText('1. Heat the oil.');
+    expect(screen.getByText('• 1 tsp Chili powder')).toBeOnTheScreen();
+    expect(find).toHaveBeenCalledWith(449, expect.anything());
+    expect(screen.queryByRole('button', { name: 'Edit recipe' })).toBeNull();
+});
+
+test('online failures retry and an empty search can be cleared', async () => {
+    const list = jest
+        .spyOn(onlineRecipeService, 'list')
+        .mockRejectedValueOnce(new NetworkError('Check your API key.'))
+        .mockResolvedValue({ items: [], nextPage: null, total: 0 });
+    await signUp();
+    fireEvent.press(screen.getByRole('button', { name: 'Browse online recipes' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Check your API key.');
+    fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    await screen.findByText('No recipes found');
+    fireEvent.changeText(screen.getByLabelText('Search online recipes'), 'unmatched');
+    fireEvent.press(screen.getByRole('button', { name: 'Search' }));
+    await screen.findByRole('button', { name: 'Clear search' });
+    fireEvent.press(screen.getByRole('button', { name: 'Clear search' }));
+    await waitFor(() => expect(list).toHaveBeenLastCalledWith(1, '', expect.anything()));
+});
 
 test('uses header sign-out and a floating add action while the list extends into the bottom safe area', async () => {
     jest.spyOn(SafeAreaContext, 'useSafeAreaInsets').mockReturnValue({

@@ -80,6 +80,11 @@ export function RecipeListScreen({
                             </AppText>
                         )}
                         <RecipeTypePicker value={typeId} onChange={setTypeId} all />
+                        <Button
+                            label='Browse online recipes'
+                            variant='secondary'
+                            onPress={() => nav.navigate('OnlineRecipes')}
+                        />
                     </View>
                 }
                 renderItem={({ item }) => (

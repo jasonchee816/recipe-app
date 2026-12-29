@@ -2,6 +2,9 @@ import mockSafeAreaContext from 'react-native-safe-area-context/jest/mock';
 
 jest.mock('react-native-safe-area-context', () => mockSafeAreaContext);
 
+// Tests never read developer keys or call the live provider.
+jest.mock('react-native-config', () => ({ __esModule: true, default: { RECIPE_API_KEY: '' } }));
+
 jest.mock('@op-engineering/op-sqlite', () => ({ open: jest.fn() }));
 
 jest.mock('react-native-file-access', () => ({

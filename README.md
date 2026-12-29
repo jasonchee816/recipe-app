@@ -5,7 +5,8 @@ authentication. Accounts are stored in encrypted SQLite (SQLCipher); sessions an
 database encryption key use platform-backed Keychain storage. Sign-up/sign-in open a
 user-owned recipe collection. Sessions persist across restarts until logout, without expiry
 or networking. Local recipe CRUD, persistent photos, type filtering and infinite scrolling
-are implemented. Online recipe discovery remains pending provider selection.
+are implemented. Online recipe browsing, search, details and infinite scrolling use
+RecipeAPI.io with a developer-provided demo key.
 
 ## Requirements
 
@@ -73,7 +74,7 @@ Start an emulator or connect a device, then:
 yarn android
 ```
 
-Native modules are autolinked. The Android app retains the optional `react-native-config`
+Native modules are autolinked. The Android app uses the `react-native-config`
 dotenv integration and installs the `react-native-screens` fragment factory for
 Activity recreation. Photo selection will use the system library picker;
 camera capture and broad storage permissions are not part of the initial scope.
@@ -229,8 +230,19 @@ its new reference before removing the old file; failed database writes remove th
 Photo files are not encrypted by SQLCipher. Failed cleanup can leave orphan files; automatic
 reconciliation is not yet implemented. Logout preserves recipes and photos.
 
-Online discovery, reusable native-fetch operations and online pagination are still pending.
-[RecipeAPI.io](https://recipeapi.io/docs) is the selected provider for the demo.
+Select **Browse online recipes** in your collection to open the separate read-only
+browser powered by [RecipeAPI.io](https://recipeapi.io/docs). Search by recipe name,
+scroll to fetch the next page, pull to refresh, and tap a result for ingredients,
+ordered instructions, timings and nutrition. Online recipes are not saved to your
+local collection and require an internet connection. The documented API has no photo
+field, so online cards intentionally contain no photos. Local recipe CRUD works
+without an API key or connection.
+
+The API list response is `{ data: Recipe[], links, meta }`; detail is `{ data: Recipe }`.
+Pagination uses `meta.current_page` and `meta.last_page`, with 10 results per request
+and ID deduplication. Runtime validation rejects malformed responses. Requests use
+native `fetch`, bearer authentication, a 15-second timeout, cancellation on blur/search
+changes, sanitized errors and explicit retries. No automatic retry consumes extra quota.
 
 #### Demo-only API key risk
 
@@ -255,9 +267,27 @@ requests, and enforce rate limits; an unrestricted forwarding endpoint is not su
    For demo use, prefer a separate disposable key/account and revoke the key after
    evaluation. Revocation does not undo prior usage or charges.
 
-Online integration and environment-variable wiring are not implemented yet; the
-steps above document key provisioning and the demo's security trade-off, not a
-completed networking feature.
+#### Configure the demo
+
+Copy `.env.example` to `.env` (do not overwrite an existing `.env`) and set:
+
+```dotenv
+RECIPE_API_KEY=your_own_demo_key
+```
+
+`.env` and environment variants are ignored by Git; only the empty `.env.example`
+is shared. Exclude your `.env` from handover ZIPs too. The API origin is fixed to
+`https://recipeapi.io/api/v1`; the key is sent in the Authorization header, not a URL.
+`react-native-config` reads this at **native build time** on iOS and Android. Rebuild
+with `yarn ios` / `yarn android` after changing it; Fast Refresh or a Metro restart
+alone does not update the key. For a custom environment file, set `ENVFILE` when
+building. A missing key shows setup guidance when opening the online browser.
+
+Check the provider's current quota before testing: loading pages, refreshing,
+returning to the browser, and opening details each make requests. Authentication,
+plan, quota and rate-limit failures show actionable messages. Integration tests use
+documented response fixtures; an authenticated live response and native network
+behavior must still be verified with your own key.
 
 ## UI direction
 

@@ -9,6 +9,8 @@ import { SessionScreen } from '../../auth/views/SessionScreen';
 import { RecipeListScreen } from '../../recipes/views/RecipeListScreen';
 import { RecipeDetailScreen } from '../../recipes/views/RecipeDetailScreen';
 import { RecipeFormScreen } from '../../recipes/views/RecipeFormScreen';
+import { OnlineRecipeListScreen } from '../../onlineRecipes/views/OnlineRecipeListScreen';
+import { OnlineRecipeDetailScreen } from '../../onlineRecipes/views/OnlineRecipeDetailScreen';
 
 const Stack = createNativeStackNavigator<navigation.RootStackParamList>();
 
@@ -43,6 +45,16 @@ export function AppNavigator() {
                             name='RecipeDetail'
                             component={RecipeDetailScreen}
                             options={{ title: 'Recipe' }}
+                        />
+                        <Stack.Screen
+                            name='OnlineRecipes'
+                            component={OnlineRecipeListScreen}
+                            options={{ title: 'Browse online' }}
+                        />
+                        <Stack.Screen
+                            name='OnlineRecipeDetail'
+                            component={OnlineRecipeDetailScreen}
+                            options={{ title: 'Online recipe' }}
                         />
                         <Stack.Screen
                             name='RecipeForm'
